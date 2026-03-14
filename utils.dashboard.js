@@ -94,7 +94,7 @@ const DashboardRenderer = {
         y += 0.4;
 
         // RCL Progress Bar
-        if (info.controller) {
+        if (info.controller && info.controller.progressTotal > 0) {
             const barWidth = 6;
             const barHeight = 0.2;
             const progress = info.controller.progress / info.controller.progressTotal;
