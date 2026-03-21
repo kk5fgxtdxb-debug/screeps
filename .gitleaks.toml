@@ -7,16 +7,12 @@ title = "Screeps Repository Gitleaks Configuration"
 [allowlist]
   description = "Allowlist for false positives"
   
-  # Exclude SECURITY.md from generic-api-key rule
-  # Line 88 contains "**\"DO\"**:" which triggers false positive
-  [[allowlist.regexes]]
-    description = "Ignore SECURITY.md documentation"
-    regex = '''SECURITY\.md'''
-  
   # Allow common placeholder patterns in documentation
-  [[allowlist.regexes]]
-    description = "Ignore documentation examples"
-    regex = '''(YOUR_API_KEY|EXAMPLE_TOKEN|<token>|\[YOUR_.*\])'''
+  # Gitleaks v8+ expects regexes as a simple list of strings
+  regexes = [
+    'SECURITY\.md',
+    '(YOUR_API_KEY|EXAMPLE_TOKEN|<token>|\[YOUR_.*\])'
+  ]
 
 # Custom rules configuration
 [extend]
