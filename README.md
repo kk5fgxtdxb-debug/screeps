@@ -14,10 +14,12 @@
 | Upgrader | コントローラーのアップグレード |
 | Builder | 建設サイトの構築 |
 | Repairer | 構造物の修理 |
+| Miner | エネルギー源的採掘（上級） |
 | Transporter | エネルギーの輸送（上級） |
 | Scout | マップ偵察（上級） |
 | Medic | クリープの回復（上級） |
 | Explorer | 未知の部屋の探索（上級） |
+| Defender | 敵侵入時の防衛（上級） |
 
 ### 適応型負荷制御（Adaptive System）
 
@@ -32,10 +34,12 @@ CPU/メモリの使用状況に応じて、動作モードを自動切替しま�
 
 - **防衛マネージャー** — 敵侵入時の自動防衛
 - **感情システム** — クリープが感情を持ち、相互作用する
-- **ゲーミフィケーション** — XP・レベル・マイルストーンの追跡
+- **ゲーミフィ케이션** — XP・レベル・マイルストーンの追跡
 - **メモリビジュアライザー** — メモリ使用量のスナップショット・履歴・バックアップ
 - **自動進化** — 長期的な戦略の自動最適化
 - **チュートリアルモード** — Screeps チュートリアルの自動進行
+- **デイリーチャレンジ** — デイリー挑战への参加
+- **デプロイシステム** — GitHub Actions からの自動デプロイ
 
 ## セットアップ
 
@@ -52,7 +56,7 @@ npm test
 
 ### デプロイ
 
-`screeps.yml` にデプロイ設定があります。GitHub の `main` ブランチへの push で自動デプロイが走ります（`.github/workflows/deploy.yml`）。
+`deploy.js` で Screeps へのデプロイを制御します。GitHub Actions による自動デプロイも設定可能です。
 
 ## コンソールコマンド
 
@@ -71,18 +75,60 @@ evo()        — 自動進化ダッシュボード
 ## プロジェクト構成
 
 ```
-main.js                 — エントリーポイント（ゲームループ）
-role.*.js               — 各ロールのロジック
-defense.manager.js      — 防衛システム
-system.adaptive.js      — 適応型負荷制御
-utils.*.js              — ユーティリティ（ログ、メモリ、統計など）
-gamification.js         — ゲーミフィケーション
-auto.evolution.js       — 自動進化
-visual.effects.js       — ビジュアルエフェクト
-memory.visualizer.js    — メモリビジュアライザー
-tutorial.auto.js        — チュートリアル自動化
-tests/                  — Jest テスト
-wiki/                   — ドキュメント
+main.js                    — エントリーポイント（ゲームループ）
+
+src/roles/                — クリープロール
+  harvester.js
+  upgrader.js
+  builder.js
+  repairer.js
+  miner.js
+
+src/managers/             — 管理系统
+  roomManager.js          — ルーム管理
+  spawnManager.js         — スポーン管理
+  towerManager.js         — タワ管理
+
+src/utils/                — ユーティリティ
+  cache.js                — グローバルキャッシュ
+  logger.js               — ログ出力
+  pathfinder.js           — パスファインディング
+
+role.*.js                 — 拡張ロール（root）
+  role.harvester.js
+  role.upgrader.js
+  role.builder.js
+  role.repairer.js
+  role.miner.js
+  role.transporter.js
+  role.scout.js
+  role.medic.js
+  role.explorer.js
+  role.defender.js
+
+defense.manager.js        — 防衛システム
+system.adaptive.js        — 適応型負荷制御
+auto.evolution.js         — 自動進化
+gamification.js           — ゲーミフィケーション
+visual.effects.js         — ビジュアルエフェクト
+memory.visualizer.js      — メモリビジュアライザー
+tutorial.auto.js          — チュートリアル自動化
+daily-challenge.js       — デイリーチャレンジ
+deploy.js                 — デプロイシステム
+
+utils.*.js                — ユーティリティ（root)
+  utils.ai.js
+  utils.dashboard.js
+  utils.defense.js
+  utils.emotions.js
+  utils.logging.js
+  utils.memory.js
+  utils.missions.js
+  utils.planning.js
+  utils.stats.js
+
+tests/                    — Jest テスト
+wiki/                     — ドキュメント
 ```
 
 ## CI/CD & 自動化
@@ -94,9 +140,6 @@ GitHub Actions による自動化が充実しています。
 - テスト・カバレッジ（Jest, Codecov）
 - 自動デプロイ
 - 依存関係の自動更新（Renovate, Dependabot）
-- PR の自動ラベリング・自動マージ
-
-詳細は [BOTS.md](BOTS.md)・[WORKFLOWS.md](WORKFLOWS.md) を参照してください。
 
 ## ドキュメント
 
