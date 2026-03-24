@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   opencode:
+    # ⚠️ Temporarily disabled due to 'opencode-ai/opencode-action' being unavailable.
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: opencode-ai/opencode-action@main
