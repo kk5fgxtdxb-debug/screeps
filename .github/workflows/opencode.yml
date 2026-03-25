@@ -18,6 +18,7 @@ permissions:
 jobs:
   opencode:
     runs-on: ubuntu-latest
+    if: false # Disable non-existent action to preserve CI
     steps:
       - uses: opencode-ai/opencode-action@main
         with:
