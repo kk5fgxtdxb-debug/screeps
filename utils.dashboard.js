@@ -88,8 +88,6 @@ const DashboardRenderer = {
             energyPercent: energyStats.capacity
                 ? Math.floor((energyStats.available / energyStats.capacity) * 100)
                 : 0,
-            energyAvailable: energyStats.available,
-            energyCapacity: energyStats.capacity,
             storage: formatNumber(energyStats.storageEnergy),
             storagePercent: energyStats.storageCapacity
                 ? Math.floor((energyStats.storageEnergy / energyStats.storageCapacity) * 100)
@@ -175,6 +173,7 @@ const DashboardRenderer = {
             ? `🎮 RCL: ${info.controller.level} (${info.controller.percent}%)`
             : '🎮 RCL: None';
 
+        // 🎨 UX Enhancement: Display Safe Mode status directly on the dashboard
         if (info.controller) {
             if (info.controller.safeMode) {
                 controllerText += ` 🛡️:${info.controller.safeMode}`;
@@ -212,9 +211,7 @@ const DashboardRenderer = {
 
         // ⚡ Energy info
         let energyColor = '#00ffff'; // Cyan (Default/Healthy)
-        if (info.energyAvailable >= info.energyCapacity && info.energyCapacity > 0) {
-            energyColor = '#FFD700'; // Gold (Full)
-        } else if (info.energyPercent < 30) {
+        if (info.energyPercent < 30) {
             energyColor = '#ff0000'; // Red (Critical)
         } else if (info.energyPercent < 70) {
             energyColor = '#ffff00'; // Yellow (Warning)
@@ -232,7 +229,7 @@ const DashboardRenderer = {
         // Energy Progress Bar
         const energyBarWidth = 6;
         const energyBarHeight = 0.2;
-        const energyProgress = Math.min(info.energyAvailable / info.energyCapacity, 1) || 0;
+        const energyProgress = info.energyPercent / 100;
         room.visual.rect(x, y - 0.1, energyBarWidth, energyBarHeight, {
             fill: '#333333',
             stroke: '#ffffff',
@@ -246,9 +243,7 @@ const DashboardRenderer = {
 
         // 📦 Storage info
         let storageColor = '#00ffff'; // Cyan (Healthy)
-        if (info.storagePercent >= 100) {
-            storageColor = '#FFD700'; // Gold (Full)
-        } else if (info.storagePercent < 30) {
+        if (info.storagePercent < 30) {
             storageColor = '#ff0000'; // Red (Critical)
         } else if (info.storagePercent < 70) {
             storageColor = '#ffff00'; // Yellow (Warning)
@@ -322,8 +317,6 @@ const DashboardRenderer = {
         // 🔋 CPU Bucket
         y += 0.8;
         const bucketProgress = Math.min(info.bucket / 10000, 1);
-        const bucketPulse = info.bucket < 1000 ? 0.7 + 0.3 * Math.sin(Game.time / 2) : 1.0;
-
         room.visual.rect(x, y, 6, 0.2, { fill: '#333333', stroke: '#ffffff', strokeWidth: 0.02 });
 
         let bucketColor = '#ff0000';
@@ -335,17 +328,16 @@ const DashboardRenderer = {
 
         room.visual.rect(x, y, 6 * bucketProgress, 0.2, {
             fill: bucketColor,
-            opacity: 0.7 * bucketPulse,
+            opacity: 0.7,
         });
         const bucketPercent = Math.floor(bucketProgress * 100);
         room.visual.text(
-            `📊 CPU: ${info.cpuUsed} | Bucket: ${info.bucket} (${bucketPercent}%) | Tick: ${info.tick}`,
+            `CPU: ${info.cpuUsed} | Bucket: ${info.bucket} (${bucketPercent}%) | Tick: ${info.tick}`,
             x,
             y + 0.6,
             {
                 font: 0.4,
                 color: '#ffffff', // 🎨 Accessibility: White text for consistency and contrast
-                opacity: bucketPulse,
                 align: 'left',
                 stroke: '#000000',
                 strokeWidth: 0.05,

@@ -60,6 +60,7 @@ describe('DashboardRenderer', () => {
         expect(info.storagePercent).toBe(50);
         expect(info.tick).toBe(12345);
         expect(info.energyPercent).toBe(50);
+        expect(info.controller.safeModeAvailable).toBe(3);
     });
 
     test('displayVisuals uses correct colors and text', () => {
@@ -115,41 +116,6 @@ describe('DashboardRenderer', () => {
             expect.any(Number),
             expect.any(Number),
             expect.objectContaining({ color: '#ffff00' })
-        );
-    });
-
-    test('displayVisuals uses Gold color for full energy/storage', () => {
-        mockRoom.energyAvailable = 2000; // 100%
-        mockRoom.storage.store[RESOURCE_ENERGY] = 1000000; // 100%
-        DashboardRenderer.displayVisuals(mockRoom);
-
-        // Energy (Gold)
-        expect(mockRoom.visual.text).toHaveBeenCalledWith(
-            expect.stringContaining('Energy:'),
-            expect.any(Number),
-            expect.any(Number),
-            expect.objectContaining({ color: '#FFD700' })
-        );
-
-        // Storage (Gold)
-        expect(mockRoom.visual.text).toHaveBeenCalledWith(
-            expect.stringContaining('Storage:'),
-            expect.any(Number),
-            expect.any(Number),
-            expect.objectContaining({ color: '#FFD700' })
-        );
-    });
-
-    test('displayVisuals uses pulsing opacity for low bucket', () => {
-        global.Game.cpu.bucket = 500; // < 1000
-        DashboardRenderer.displayVisuals(mockRoom);
-
-        // Check that text is called with an opacity property
-        expect(mockRoom.visual.text).toHaveBeenCalledWith(
-            expect.stringContaining('📊 CPU'),
-            expect.any(Number),
-            expect.any(Number),
-            expect.objectContaining({ opacity: expect.any(Number) })
         );
     });
 });

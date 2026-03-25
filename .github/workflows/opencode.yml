@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   opencode:
+    if: false # Disable until action is available
     runs-on: ubuntu-latest
     steps:
       - uses: opencode-ai/opencode-action@main
