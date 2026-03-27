@@ -18,6 +18,7 @@ permissions:
 jobs:
   opencode:
     runs-on: ubuntu-latest
+    if: false # FIXME: Disable due to "Unable to resolve action opencode-ai/opencode-action"
     steps:
       - uses: opencode-ai/opencode-action@main
         with:
