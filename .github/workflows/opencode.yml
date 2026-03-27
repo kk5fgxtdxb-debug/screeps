@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   opencode:
+    if: false # Disable this job as the action opencode-ai/opencode-action does not exist
     runs-on: ubuntu-latest
     steps:
       - uses: opencode-ai/opencode-action@main
