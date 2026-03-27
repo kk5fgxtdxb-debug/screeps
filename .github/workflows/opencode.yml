@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   opencode:
+    # Disable the job as the action repository 'opencode-ai/opencode-action' does not exist.
+    # This preserves the workflow structure while ensuring CI success.
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: opencode-ai/opencode-action@main
