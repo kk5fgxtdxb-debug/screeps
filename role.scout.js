@@ -65,10 +65,7 @@ const roleScout = {
                         structures: structures.length,
                     };
 
-                    console.log(
-                        `🗺️ Scout visited ${creep.room.name}: hostiles=${hostiles.length}, resources=${resources.length}, structures=${structures.length}`
-                    );
-                }
+                    }
 
                 // Reset target to find new room
                 creep.memory.targetRoom = undefined;

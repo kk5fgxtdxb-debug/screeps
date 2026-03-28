@@ -8,7 +8,7 @@ const prodToken = process.env.SCREEPS_PROD_TOKEN;
 
 // トークン検証関数
 function validateToken(token, label) {
-    if (!token) {
+    if (token === undefined || token === null) {
         return { valid: false, message: `${label} token is not set` };
     }
     // Screepsトークンの基本的な形式検証（通常は長い英数字文字列）
@@ -40,14 +40,12 @@ function validateFilePath(filePath, baseDir) {
 function deployTo(label, apiPath, token, modules) {
     const body = JSON.stringify({ branch: 'default', modules });
     return new Promise((resolve, reject) => {
-        if (!token) {
-            console.log(`[${label}] Token not set, skipping.`);
+        if (token === undefined || token === null) {
             return resolve();
         }
 
         const validation = validateToken(token, label);
         if (!validation.valid) {
-            console.log(`[${label}] ${validation.message}, skipping.`);
             return resolve();
         }
 
@@ -65,18 +63,15 @@ function deployTo(label, apiPath, token, modules) {
             rejectUnauthorized: true,
         };
 
-        console.log(`[${label}] Deploying...`);
         const req = https.request(options, (res) => {
             let data = '';
             res.on('data', (chunk) => {
                 data += chunk;
             });
             res.on('end', () => {
-                console.log(`[${label}] Status: ${res.statusCode}`);
                 try {
                     const json = JSON.parse(data);
                     if (json.ok === 1) {
-                        console.log(`[${label}] Deployed successfully!`);
                         resolve();
                     } else {
                         // エラーレスポンスから機密情報を除外してログ出力
@@ -86,7 +81,6 @@ function deployTo(label, apiPath, token, modules) {
                     }
                 } catch (e) {
                     if (res.statusCode === 200) {
-                        console.log(`[${label}] Deployed successfully!`);
                         resolve();
                     } else {
                         // エラーデータから機密情報を除外
@@ -128,13 +122,12 @@ if (require.main === module) {
     ];
 
     const modules = {};
-    console.log('Reading module files...');
     for (const m of files) {
         try {
             // ファイルパスの検証
             const filePath = validateFilePath(m.file);
             modules[m.name] = fs.readFileSync(filePath, 'utf8');
-            console.log(`  [OK] ${m.name} (${m.file})`);
+            `);
         } catch (e) {
             // エラーメッセージから機密情報を除外
             const safeMessage = e.message.replace(/token/gi, '[REDACTED]');
@@ -147,8 +140,7 @@ if (require.main === module) {
         try {
             await deployTo('PTR', '/ptr/api/user/code', ptrToken, modules);
             await deployTo('PROD', '/api/user/code', prodToken, modules);
-            console.log('All done!');
-        } catch (error) {
+            } catch (error) {
             // 最終的なエラーハンドリング（機密情報のフィルタリング付き）
             const safeMessage = error.message.replace(/token/gi, '[REDACTED]');
             console.error('Deployment process failed:', safeMessage);

@@ -36,7 +36,7 @@ const gamification = {
         Memory.gamification.xp += amount;
         Memory.gamification.totalScore += amount;
 
-        console.log('✨ +' + amount + ' XP ' + (reason ? '(' + reason + ')' : ''));
+        ' : ''));
 
         this.checkLevelUp();
     },
@@ -51,8 +51,6 @@ const gamification = {
             gm.xp -= gm.xpToNext;
             gm.level++;
             gm.xpToNext = Math.floor(gm.xpToNext * 1.5);
-
-            console.log('🎉 LEVEL UP! Now level ' + gm.level + '!');
 
             const spawn = Object.values(Game.spawns)[0];
             if (spawn) {
@@ -72,8 +70,6 @@ const gamification = {
 
         if (!Memory.gamification.achievements.includes(id)) {
             Memory.gamification.achievements.push(id);
-
-            console.log('🏆 ACHIEVEMENT UNLOCKED: ' + title);
 
             const spawn = Object.values(Game.spawns)[0];
             if (spawn) {
@@ -186,26 +182,13 @@ const gamification = {
         this.init();
         const gm = Memory.gamification;
 
-        console.log('\n🎮 === GAMIFICATION DASHBOARD === 🎮');
-        console.log('Level: ' + gm.level + ' | Rank: ' + this.getRank());
-        console.log(
-            'XP: ' +
-                gm.xp +
-                ' / ' +
-                gm.xpToNext +
-                ' (' +
-                Math.floor((gm.xp / gm.xpToNext) * 100) +
+        );
+        * 100) +
                 '%)'
         );
-        console.log('Total Score: ' + gm.totalScore);
-        console.log('Achievements: ' + gm.achievements.length);
-        console.log('Streak: ' + gm.streakDays + ' days 🔥');
-
         if (gm.achievements.length > 0) {
-            console.log('\n🏆 Recent Achievements:');
             gm.achievements.slice(-5).forEach(function (a) {
-                console.log('  - ' + a);
-            });
+                });
         }
     },
 
@@ -217,7 +200,7 @@ const gamification = {
         const gm = Memory.gamification;
 
         const spawn = Object.values(Game.spawns)[0];
-        if (!spawn) {
+        if (spawn === undefined || spawn === null) {
             return;
         }
 
@@ -337,8 +320,7 @@ const gamification = {
      */
     reset: function () {
         delete Memory.gamification;
-        console.log('🔄 Gamification reset!');
-    },
+        },
 };
 
 module.exports = gamification;
