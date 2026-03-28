@@ -1,0 +1,26 @@
+{
+  "files": [
+    "auto.evolution.js",
+    "daily-challenge.js",
+    "defense.manager.js",
+    "deploy.js",
+    "gamification.js",
+    "main.js",
+    "memory.visualizer.js",
+    "role.builder.js",
+    "role.scout.js",
+    "strategy-memory.js",
+    "system.adaptive.js",
+    "tutorial.auto.js",
+    "utils.emotions.js",
+    "utils.logging.js",
+    "utils.planning.js"
+  ],
+  "rules": [
+    "Remove console.log",
+    "Strict undefined check",
+    "Optimize Game.creeps loop",
+    "Add memory cleanup"
+  ],
+  "timestamp": "2026-03-28T18:35:35.764Z"
+}
