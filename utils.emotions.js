@@ -250,7 +250,7 @@ class EmotionSystem {
             total: 0,
         };
 
-        for (const name in Game.creeps) {
+        for (const creep of Object.values(Game.creeps)) {
             const creep = Game.creeps[name];
             this.initialize(creep);
             const mood = creep.memory.emotions.mood;
@@ -269,26 +269,17 @@ class EmotionSystem {
 
     static checkCreep(creepName) {
         const creep = Game.creeps[creepName];
-        if (!creep) {
-            console.log('❌ Creep not found');
+        if (creep === undefined || creep === null) {
             return;
         }
 
         this.initialize(creep);
         const emotions = creep.memory.emotions;
 
-        console.log('\n🤖 Creep Emotion Report');
-        console.log('Name:', creepName);
-        console.log('Mood:', this.getMoodDescription(creep));
-        console.log('Current Emotion:', emotions.lastEmotion);
-        console.log('Personality:', emotions.personalityTraits);
-        console.log('Age:', Game.time - emotions.birthTick, 'ticks');
-        console.log('Achievements:', emotions.achievements.length);
-
+        );
         if (emotions.achievements.length > 0) {
-            console.log('\n🏆 Achievements:');
             emotions.achievements.forEach((a) => {
-                console.log('-', a.name, '(tick', a.tick, ')');
+                ');
             });
         }
     }
