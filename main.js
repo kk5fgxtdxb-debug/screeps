@@ -1,25 +1,22 @@
 // Screeps AI - Z世代向けドーパミン爆発システム
 // Adaptive Load Management - CPU/メモリに応じて機能を動的に制御
 
-const Sentry = require("@sentry/browser");
+const Sentry = require('@sentry/browser');
 
 Sentry.init({
-  dsn: "https://a2fb8f53973b3a46d63d378d2160bcb0@o4510911569199104.ingest.us.sentry.io/4511117816037376",
-  sendDefaultPii: true,
-  integrations: [
-    Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration(),
-  ],
-  tracesSampleRate: 0.1,
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
+    dsn: 'https://a2fb8f53973b3a46d63d378d2160bcb0@o4510911569199104.ingest.us.sentry.io/4511117816037376',
+    sendDefaultPii: true,
+    integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+    tracesSampleRate: 0.1,
+    replaysSessionSampleRate: 0.1,
+    replaysOnErrorSampleRate: 1.0,
 });
 
 const posthog = require('posthog-js');
 
 posthog.init(process.env.POSTHOG_API_KEY, {
-  api_host: 'https://us.i.posthog.com',
-  defaults: '2026-01-30'
+    api_host: 'https://us.i.posthog.com',
+    defaults: '2026-01-30',
 });
 
 Sentry.getCurrentScope().setTag('posthog_session_id', posthog.get_session_id());
