@@ -20,8 +20,6 @@ const autoTutorial = {
         }
 
         const step = Game.tutorial.currentStep;
-        console.log('🎮 Auto Tutorial - Step: ' + step);
-
         // ステップ別処理
         switch (step) {
             case 1:
@@ -51,7 +49,7 @@ const autoTutorial = {
      */
     step1_createHarvester: function () {
         const spawn = Game.spawns['Spawn1'];
-        if (!spawn) {
+        if (spawn === undefined || spawn === null) {
             return;
         }
 
@@ -62,15 +60,14 @@ const autoTutorial = {
             spawn.spawnCreep([WORK, CARRY, MOVE], 'Harvester1', {
                 memory: { role: 'harvester' },
             });
-            console.log('✅ Created Harvester');
-        }
+            }
     },
 
     /**
      * Step 2: Harvest energy
      */
     step2_harvestEnergy: function () {
-        for (const name in Game.creeps) {
+        for (const creep of Object.values(Game.creeps)) {
             const creep = Game.creeps[name];
 
             if (creep.store.getFreeCapacity() > 0) {
@@ -93,7 +90,7 @@ const autoTutorial = {
      * Step 3: Upgrade controller
      */
     step3_upgradeController: function () {
-        for (const name in Game.creeps) {
+        for (const creep of Object.values(Game.creeps)) {
             const creep = Game.creeps[name];
 
             if (creep.store[RESOURCE_ENERGY] === 0) {
@@ -117,7 +114,7 @@ const autoTutorial = {
      * Step 4: Build extension
      */
     step4_buildExtension: function () {
-        for (const name in Game.creeps) {
+        for (const creep of Object.values(Game.creeps)) {
             const creep = Game.creeps[name];
 
             const targets = creep.room.find(FIND_CONSTRUCTION_SITES);
@@ -150,8 +147,7 @@ const autoTutorial = {
 
             if (hostiles.length > 0) {
                 tower.attack(hostiles[0]);
-                console.log('💥 Attacking hostile!');
-            }
+                }
         }
     },
 
@@ -160,7 +156,7 @@ const autoTutorial = {
      */
     autoStep: function () {
         // 基本的なCreep動作
-        for (const name in Game.creeps) {
+        for (const creep of Object.values(Game.creeps)) {
             const creep = Game.creeps[name];
 
             // エネルギーが空
@@ -217,7 +213,6 @@ const autoTutorial = {
     skipIfPossible: function () {
         if (Game.tutorial && Game.tutorial.skip) {
             Game.tutorial.skip();
-            console.log('⏩ Tutorial skipped!');
             return true;
         }
         return false;
@@ -231,12 +226,7 @@ const autoTutorial = {
             return;
         }
 
-        console.log('🎮 Tutorial Progress:');
-        console.log('  Current Step: ' + Game.tutorial.currentStep);
-        console.log('  Creeps: ' + Object.keys(Game.creeps).length);
-        console.log(
-            '  Energy: ' +
-                (Game.spawns['Spawn1'] ? Game.spawns['Spawn1'].store[RESOURCE_ENERGY] : 0)
+        .length);
         );
     },
 };
