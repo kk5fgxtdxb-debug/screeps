@@ -43,10 +43,7 @@ module.exports = {
             debug: '\ud83d\udd0d',
         };
 
-        console.log(
-            `${emoji[sanitizedLevel] || '\ud83d\udcac'} [${sanitizedLevel}] ${sanitizedMessage}`
-        );
-    },
+        },
 
     // Convenience methods
     error: function (message) {
@@ -74,7 +71,7 @@ module.exports = {
      * that extracts only the filename:line:col portion without catastrophic backtracking.
      */
     getSafeStack: function (stack) {
-        if (!stack) return '';
+        if (stack === undefined || stack === null) return '';
 
         return stack
             .split('\n')
@@ -122,8 +119,7 @@ module.exports = {
     // Clear all logs
     clear: function () {
         Memory.logs = [];
-        console.log('\ud83d\uddd1\ufe0f Logs cleared');
-    },
+        },
 
     // Get statistics
     getStats: function () {
