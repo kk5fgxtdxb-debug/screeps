@@ -117,7 +117,7 @@ module.exports = {
         const sources = room.find(FIND_SOURCES);
         const controller = room.controller;
 
-        if (!spawn) {
+        if (spawn === undefined || spawn === null) {
             return [];
         }
 
@@ -147,12 +147,10 @@ module.exports = {
         const openSpaces = this.findOpenSpaces(room, 3);
         const bestSpawnPos = this.findBestSpawnPosition(room);
 
-        console.log(`\n🏗️ Room Planning [${room.name}]:`);
-        console.log(`   Open spaces (5x5+): ${openSpaces.length}`);
+        : ${openSpaces.length}`);
 
         if (bestSpawnPos) {
-            console.log(`   Best spawn position: ${bestSpawnPos}`);
-        }
+            }
 
         return { openSpaces, bestSpawnPos };
     },
