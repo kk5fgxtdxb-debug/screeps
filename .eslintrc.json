@@ -1,17 +1,8 @@
 {
-  "env": {
-    "es6": true,
-    "node": true
-  },
-  "extends": [
-    "eslint:recommended",
-    "prettier"
-  ],
+  "env": { "es6": true, "node": true },
+  "extends": ["eslint:recommended", "prettier"],
   "plugins": ["prettier"],
-  "parserOptions": {
-    "ecmaVersion": 2020,
-    "sourceType": "module"
-  },
+  "parserOptions": { "ecmaVersion": 2020, "sourceType": "module" },
   "globals": {
     "Game": "readonly",
     "Memory": "readonly",
@@ -36,7 +27,6 @@
     "no-var": "error",
     "prettier/prettier": "error",
     "eqeqeq": ["error", "always"],
-    "curly": ["error", "all"],
-    "brace-style": ["error", "1tbs"]
+    "curly": ["error", "all"]
   }
 }
