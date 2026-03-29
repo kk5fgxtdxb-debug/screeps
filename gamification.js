@@ -59,8 +59,7 @@ const gamification = {
         Memory.gamification.xp += numericAmount;
         Memory.gamification.totalScore += numericAmount;
 
-        console.log(
-            '✨ +' + numericAmount + ' XP ' + (sanitizedReason ? '(' + sanitizedReason + ')' : '')
+        ' : '')
         );
 
         this.checkLevelUp();
@@ -81,8 +80,6 @@ const gamification = {
             gm.xp -= gm.xpToNext;
             gm.level++;
             gm.xpToNext = Math.max(1, Math.floor(gm.xpToNext * 1.5));
-
-            console.log('🎉 LEVEL UP! Now level ' + gm.level + '!');
 
             const spawn = Object.values(Game.spawns)[0];
             if (spawn) {
@@ -112,8 +109,6 @@ const gamification = {
                 Memory.gamification.achievements.shift();
             }
 
-            console.log('🏆 ACHIEVEMENT UNLOCKED: ' + sanitizedTitle);
-
             const spawn = Object.values(Game.spawns)[0];
             if (spawn) {
                 vfx.achievement(spawn.pos, sanitizedTitle, sanitizedIcon);
@@ -123,7 +118,7 @@ const gamification = {
             const gm = Memory.gamification;
             gm.xp += 50;
             gm.totalScore += 50;
-            console.log('✨ +50 XP (Achievement Bonus)');
+            ');
             this.checkLevelUp();
         }
     },
@@ -230,26 +225,13 @@ const gamification = {
         this.init();
         const gm = Memory.gamification;
 
-        console.log('\n🎮 === GAMIFICATION DASHBOARD === 🎮');
-        console.log('Level: ' + gm.level + ' | Rank: ' + this.getRank());
-        console.log(
-            'XP: ' +
-                gm.xp +
-                ' / ' +
-                gm.xpToNext +
-                ' (' +
-                Math.floor((gm.xp / gm.xpToNext) * 100) +
+        );
+        * 100) +
                 '%)'
         );
-        console.log('Total Score: ' + gm.totalScore);
-        console.log('Achievements: ' + gm.achievements.length);
-        console.log('Streak: ' + gm.streakDays + ' days 🔥');
-
         if (gm.achievements.length > 0) {
-            console.log('\n🏆 Recent Achievements:');
             gm.achievements.slice(-5).forEach(function (a) {
-                console.log('  - ' + a);
-            });
+                });
         }
     },
 
@@ -261,7 +243,7 @@ const gamification = {
         const gm = Memory.gamification;
 
         const spawn = Object.values(Game.spawns)[0];
-        if (!spawn) {
+        if (spawn === undefined || spawn === null) {
             return;
         }
 
@@ -381,8 +363,7 @@ const gamification = {
      */
     reset: function () {
         delete Memory.gamification;
-        console.log('🔄 Gamification reset!');
-    },
+        },
 };
 
 module.exports = gamification;

@@ -221,11 +221,9 @@ const adaptiveSystem = {
         const oldName = this.getModeName(oldMode);
         const newName = this.getModeName(newMode);
 
-        console.log('\n🔄 === ADAPTIVE SYSTEM MODE CHANGE === 🔄');
-        console.log('From: ' + oldName.toUpperCase() + ' → To: ' + newName.toUpperCase());
-        console.log('CPU Usage: ' + stats.cpuUsagePercent.toFixed(1) + '%');
-        console.log('CPU Bucket: ' + stats.cpuBucket + '/10000');
-        console.log('Memory Usage: ' + stats.memoryUsagePercent.toFixed(1) + '%');
+        + ' → To: ' + newName.toUpperCase());
+        + '%');
+        + '%');
     },
 
     /**
@@ -244,8 +242,6 @@ const adaptiveSystem = {
      * ⚡ SECURITY: Enhanced DoS mitigation by clearing more memory-intensive structures.
      */
     emergencyCleanup: function () {
-        console.log('🚨 Emergency cleanup triggered!');
-
         // Delete heavy root structures
         delete Memory.evolution;
         delete Memory.backups;
@@ -277,8 +273,7 @@ const adaptiveSystem = {
         delete Memory.emotions; // Root-level emotions (if any)
         delete Memory.diary; // Root-level diary
 
-        console.log('✅ Emergency cleanup completed');
-    },
+        },
 
     /**
      * ダッシュボード表示
@@ -294,30 +289,20 @@ const adaptiveSystem = {
         const memorySize = RawMemory.get().length;
         const memoryLimit = 2048 * 1024;
 
-        console.log('\n⚡ === ADAPTIVE SYSTEM DASHBOARD === ⚡');
-        console.log('Current Mode: ' + modeName);
-        console.log('');
-        console.log(
-            'CPU Used: ' +
-                cpuUsed.toFixed(2) +
+        +
                 '/' +
                 cpuLimit +
                 ' (' +
                 ((cpuUsed / cpuLimit) * 100).toFixed(1) +
                 '%)'
         );
-        console.log('CPU Bucket: ' + cpuBucket + '/10000 (' + (cpuBucket / 100).toFixed(1) + '%)');
-        console.log(
-            'Memory: ' +
-                (memorySize / 1024).toFixed(1) +
+        .toFixed(1) + '%)');
+        .toFixed(1) +
                 ' KB / 2048 KB (' +
                 ((memorySize / memoryLimit) * 100).toFixed(1) +
                 '%)'
         );
-        console.log('');
-
         // 有効機能リスト
-        console.log('Enabled Features:');
         const allFeatures = [
             'basicRoles',
             'spawn',
@@ -339,33 +324,23 @@ const adaptiveSystem = {
                 enabledCount++;
             }
         }
-        console.log('  ' + enabledCount + '/' + allFeatures.length + ' features active');
-
         // 統計
-        console.log('');
-        console.log('Mode Statistics:');
         const stats = Memory.adaptive.stats;
         const total =
             stats.emergencyCount + stats.minimalCount + stats.normalCount + stats.fullCount;
         if (total > 0) {
-            console.log('  Emergency: ' + ((stats.emergencyCount / total) * 100).toFixed(1) + '%');
-            console.log('  Minimal: ' + ((stats.minimalCount / total) * 100).toFixed(1) + '%');
-            console.log('  Normal: ' + ((stats.normalCount / total) * 100).toFixed(1) + '%');
-            console.log('  Full: ' + ((stats.fullCount / total) * 100).toFixed(1) + '%');
+            * 100).toFixed(1) + '%');
+            * 100).toFixed(1) + '%');
+            * 100).toFixed(1) + '%');
+            * 100).toFixed(1) + '%');
         }
 
         // 最近のモード変更履歴
         if (Memory.adaptive.modeHistory.length > 0) {
-            console.log('');
-            console.log('Recent Mode Changes:');
             const recentHistory = Memory.adaptive.modeHistory.slice(-5);
             for (let i = 0; i < recentHistory.length; i++) {
                 const h = recentHistory[i];
-                console.log(
-                    '  [' +
-                        h.time +
-                        '] ' +
-                        this.getModeName(h.from) +
+                +
                         ' → ' +
                         this.getModeName(h.to) +
                         ' (' +
@@ -383,12 +358,11 @@ const adaptiveSystem = {
         this.init();
 
         if (mode < this.MODE.EMERGENCY || mode > this.MODE.FULL) {
-            console.log('❌ Invalid mode. Use 0-3.');
             return;
         }
 
         Memory.adaptive.currentMode = mode;
-        console.log('✅ Mode set to: ' + this.getModeName(mode).toUpperCase());
+        .toUpperCase());
     },
 
     /**
@@ -396,8 +370,7 @@ const adaptiveSystem = {
      */
     reset: function () {
         delete Memory.adaptive;
-        console.log('🔄 Adaptive system reset!');
-    },
+        },
 };
 
 module.exports = adaptiveSystem;
