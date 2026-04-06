@@ -67,3 +67,18 @@
 **Vulnerability:** Denial of Service (DoS) via infinite loop in the level-up system.
 **Learning:** If progression variables used in loop conditions (like `xpToNext` in a `while (xp >= xpToNext)` loop) are not strictly validated to be positive, mathematical operations or external state corruption can lead to values (like 0) that cause the loop to never terminate. This hangs the script and exhausts CPU limits.
 **Prevention:** Always enforce a minimum positive value (e.g., `Math.max(1, ...)` or an explicit existence check) for all variables that govern loop termination, especially those stored in persistent memory.
+
+## 2026-03-29 - Robust Dependency Resolution in Screeps Rollup
+**Vulnerability:** Application crash or security bypass due to failed module resolution of internal security utilities.
+**Learning:** In Screeps environments using Rollup for bundling, internal modules (like `utils.memory.js`) are often treated as external dependencies to be resolved at runtime by the game engine. Using relative paths (`./utils.memory`) in a `require` statement within a root-level utility can fail if the bundler or runtime environment expects absolute module names (`utils.memory`) as defined in the configuration.
+**Prevention:** Always verify internal module imports against the `rollup.config.mjs` (or similar) `external` list and ensure consistency between standard module calls and security utility imports to prevent runtime "Module not found" errors that could lead to unhandled exceptions or failed security checks.
+
+## 2026-03-31 - Hardening Pathfinding Cache against Prototype Pollution and DoS
+**Vulnerability:** Prototype Pollution and Memory Denial of Service (DoS) in `src/utils/pathfinder.js` via unsanitized room names and unbounded global cache growth.
+**Learning:** Utilities that manage their own caching logic for expensive operations (like PathFinding) often lack the centralized security checks found in dedicated cache modules. Directly accessing `global.cache` without `isSafeKey` validation and `MAX_CACHE_ENTRIES` limits allows attackers to crash the script or manipulate the prototype via environment-controlled strings like room names.
+**Prevention:** Implement a standardized `isSafeKey` helper in all modules that perform direct object-key assignment. Always use `Object.prototype.hasOwnProperty.call` for cache lookups to avoid prototype hits, and enforce strict entry caps (`MAX_CACHE_ENTRIES`) to prevent memory exhaustion in constrained environments. Ensure the system fails securely by bypassing the cache and performing the raw calculation when security constraints are met.
+
+## 2026-04-01 - Console Injection and DoS via Unsanitized Logging
+**Vulnerability:** Console Injection (XSS-like) and Denial of Service (DoS) via unsanitized log messages and objects with circular references.
+**Learning:** Log messages that incorporate user-controlled strings (like room names or creep names) can be used to inject HTML tags into the Screeps console. Additionally, using `JSON.stringify` on objects with circular references (which are common in Screeps game objects) causes a fatal error that crashes the script for the current tick, leading to a DoS.
+**Prevention:** Always escape HTML special characters (`&`, `<`, `>`, `"`) in log messages before outputting to the console. Implement a `_safeStringify` helper that handles circular references (e.g., using a `WeakSet`) and enforces string length limits to prevent both crashes and memory-based DoS.

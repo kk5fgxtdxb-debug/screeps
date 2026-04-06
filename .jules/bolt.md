@@ -48,4 +48,28 @@
 
 ## 2026-07-14 - Explorer Pathfinding and Engine-Level Routing
 **Learning:** For roles like Explorers that frequently cross room boundaries, manual exit tile selection via `findClosestByRange(findExitTo(...))` is an unnecessary CPU expense. Passing a `RoomPosition` in the target room directly to `moveTo` allows the Screeps engine to utilize its internal optimized pathing and cache, significantly reducing the per-tick cost of inter-room navigation.
-**Action:** Replace multi-step manual exit tile finding with direct `RoomPosition` targeting in `moveTo` for all inter-room movement logic.
+**Action:** Replace multi-step manual exit tile finding with direct `RoomPosition` targeting in `moveTo` for all inter-room navigation logic.
+
+## 2026-07-28 - O(N²) Social Interaction and findInRange Optimization
+**Learning:** A global nested loop comparing every creep pair for proximity is an O(N²) bottleneck that fails as the colony grows. Refactoring this to a room-based loop using `creep.pos.findInRange(FIND_MY_CREEPS, 1)` leverages the engine's internal spatial indexing, reducing complexity to O(N). Furthermore, passing the FIND constant instead of a pre-filtered array to `findInRange` ensures maximum engine-level optimization.
+**Action:** Always replace global creep-pair comparisons with localized room-based spatial searches using `findInRange` and FIND constants.
+
+## 2026-08-11 - Leveraging Specialized FIND Constants for Transporters
+**Learning:** Using `FIND_STRUCTURES` for energy delivery targets in logistics roles is less efficient than `FIND_MY_STRUCTURES` because it returns all structures in the room (including neutral ones like roads and walls) before applying a JavaScript filter. Switching to `FIND_MY_STRUCTURES` offloads the initial filtering to the engine's internal spatial index, significantly narrowing the search space.
+**Action:** Always prefer specialized `FIND` constants (like `FIND_MY_STRUCTURES` or `FIND_MY_CONSTRUCTION_SITES`) over general ones to leverage engine-level optimizations and reduce CPU overhead in high-frequency search logic.
+
+## 2026-04-01 - Per-Tick Cache Isolation in Unit Tests
+**Learning:** Module-level variables used for per-tick caching (e.g., `_currentConfig`) persist across test cases in Jest if they aren't explicitly reset. This causes test failures when `Game.time` is mocked to the same value across different tests that expect different `Memory` states.
+**Action:** Always implement explicit cache reset logic in `init()` or `reset()` functions and call them during test setup (beforeEach) to ensure clean state isolation.
+
+## 2026-08-25 - Focused Optimization and Syntax Verification
+**Learning:** Attempting multiple optimizations and architectural changes simultaneously in a single PR increases the risk of syntax errors (e.g., truncated blocks) and "Partially Correct" ratings. Scope creep undermines the "small, measurable improvement" mission.
+**Action:** Strictly adhere to the "ONE small performance improvement" directive. Verify file completeness and syntax after all `replace_with_git_merge_diff` calls, and avoid unrequested architectural changes like Memory structure refactoring.
+
+## 2026-09-08 - Global Cache Warming and Security Utility Regressions
+**Learning:** Leveraging the mandatory global loop (e.g., `Game.creeps`) to "warm" per-room caches (like `_myCreeps` and `_roleCounts`) eliminates redundant $O(N)$ searches and counting logic in downstream modules (Dashboard, Defense). However, when optimizing core security utilities like `isSafeKey` via hoisting (e.g., using a `Set`), ensuring parity for all supported types (like numeric keys) is critical to prevent functional regressions and "Partially Correct" ratings.
+**Action:** Use global loops for cross-module cache warming to maximize global CPU savings. Always verify type support (e.g., `typeof key === 'number'`) when refactoring high-frequency utility functions.
+
+## 2026-04-04 - Tick-Gated Initialization and Reference Safety
+**Learning:** Hoisting default configuration objects to the module level reduces per-tick allocation, but direct assignment to `Memory` creates shared references across ticks and objects. Furthermore, `init()` functions are often called from multiple entry points (e.g., `addXP`, `trackAction`, `renderDashboard`) within a single tick, causing redundant iteration.
+**Action:** Always use shallow or deep cloning when applying hoisted defaults to `Memory` and implement a per-tick `_initTick` guard to ensure initialization logic runs exactly once per tick.

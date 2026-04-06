@@ -16,10 +16,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '20'
       
@@ -181,7 +181,8 @@ jobs:
             console.log('✅ Experiment applied successfully!');
           } else {
             console.log('⚠️ Experiment already exists or not applicable');
-            process.exit(1);
+            fs.writeFileSync('last-experiment.json', JSON.stringify({ experiment: selected.name, description: selected.description, timestamp: new Date().toISOString(), status: 'skipped' }, null, 2));
+            process.exit(0);
           }
           "
       

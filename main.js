@@ -5,7 +5,8 @@ const Sentry = require("@sentry/browser");
 
 Sentry.init({
   dsn: "https://a2fb8f53973b3a46d63d378d2160bcb0@o4510911569199104.ingest.us.sentry.io/4511117816037376",
-  sendDefaultPii: true,
+  // Security: Prevent unintentional exposure of PII (IP, user IDs, etc.)
+  sendDefaultPii: false,
   integrations: [
     Sentry.browserTracingIntegration(),
     Sentry.replayIntegration(),
@@ -179,6 +180,24 @@ function handlePeriodicTasks(systemMode) {
 
 function processCreeps(isLoggingEnabled, isEmotionsEnabled) {
     const creepCounts = {};
+
+    // ⚡ PERFORMANCE: Pre-initialize per-room creep caches to "warm" them for downstream systems.
+    for (const roomName in Game.rooms) {
+        const room = Game.rooms[roomName];
+        room._myCreeps = [];
+        room._myCreepsTick = Game.time;
+        room._roleCounts = {
+            harvester: 0,
+            upgrader: 0,
+            builder: 0,
+            repairer: 0,
+            transporter: 0,
+            scout: 0,
+            medic: 0,
+            explorer: 0,
+        };
+    }
+
     for (const name in Game.creeps) {
         const creep = Game.creeps[name];
         let role = creep.memory.role;
@@ -192,6 +211,16 @@ function processCreeps(isLoggingEnabled, isEmotionsEnabled) {
         }
 
         creepCounts[role] = (creepCounts[role] || 0) + 1;
+
+        // ⚡ PERFORMANCE: Populate room-level caches during global iteration to avoid redundant O(N) searches.
+        if (creep.room) {
+            if (creep.room._myCreeps) {
+                creep.room._myCreeps.push(creep);
+            }
+            if (creep.room._roleCounts && creep.room._roleCounts[role] !== undefined) {
+                creep.room._roleCounts[role]++;
+            }
+        }
 
         if (isLoggingEnabled) {
             logger.tryCatch(runCreepLogic, 'creep_' + name, creep, role, isEmotionsEnabled);
@@ -375,11 +404,30 @@ module.exports.loop = function () {
         }
 
         if (adaptiveSystem.isEnabled('socialInteractions') && Game.time % 100 === 0) {
-            const creeps = Object.values(Game.creeps);
-            for (let i = 0; i < creeps.length; i++) {
-                for (let j = i + 1; j < creeps.length; j++) {
-                    if (Math.random() > 0.7) {
-                        EmotionSystem.interact(creeps[i], creeps[j]);
+            // ⚡ PERFORMANCE: Replace O(N²) global loop with O(N) room-based spatial search.
+            // Using findInRange(1) leverages the engine's internal spatial indexing.
+            const processedPairs = new Set();
+            for (const roomName in Game.rooms) {
+                const room = Game.rooms[roomName];
+                const creepsInRoom = room._myCreeps || room.find(FIND_MY_CREEPS);
+
+                for (const creep of creepsInRoom) {
+                    const neighbors = creep.pos.findInRange(FIND_MY_CREEPS, 1);
+                    for (const neighbor of neighbors) {
+                        if (creep.id === neighbor.id) continue;
+
+                        // Create a unique key for the pair to ensure we only check it once.
+                        const pairKey =
+                            creep.id < neighbor.id
+                                ? `${creep.id}:${neighbor.id}`
+                                : `${neighbor.id}:${creep.id}`;
+
+                        if (!processedPairs.has(pairKey)) {
+                            processedPairs.add(pairKey);
+                            if (Math.random() > 0.7) {
+                                EmotionSystem.interact(creep, neighbor);
+                            }
+                        }
                     }
                 }
             }

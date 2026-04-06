@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
 
@@ -168,7 +168,7 @@ jobs:
           fi
 
           git commit -m "AI maintenance: rule-based fixes${RULES:+ ($RULES)}${AI_FIXES:+ + $AI_FIXES AI error fixes}"
-          git push origin "$BRANCH"
+          git push origin "$BRANCH" || { echo "::warning::Push failed"; exit 0; }
 
           BODY="## AI Code Maintenance\n\n"
           if [ "$RULE_CHANGES" != "0" ]; then
@@ -183,7 +183,7 @@ jobs:
             --body "$BODY" \
             --base main \
             --head "$BRANCH" \
-            --draft
+            --draft || echo "::warning::PR creation failed - GitHub Actions may not have permission to create PRs. Branch pushed for manual PR creation."
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -201,16 +201,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
 
       - name: Get Issue Details
         id: issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const { data: issue } = await github.rest.issues.get({
@@ -305,7 +305,7 @@ jobs:
 
       - name: Create Branch and PR
         if: steps.fix.outputs.fix_count != '0'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const { execSync } = require('child_process');
